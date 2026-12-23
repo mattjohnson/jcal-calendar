@@ -19,7 +19,7 @@ const pct = (v) => `${Math.round(v * 100)}%`;
 
 export function openSettings(ctx, tab = 'calendars') {
   const dlg = $('#settings-dialog');
-  let current = tab;
+  let current = TABS.some(([k]) => k === tab) ? tab : 'calendars'; // it can come from the address (?settings=…)
   let pad = null, digits = ''; // the number pad, while it's up: { title, done(digits) }
   let shade = 'gradientFrom'; // which of the two background colors the wheel is changing
   let erasing = false; // "Erase everything?" is up
