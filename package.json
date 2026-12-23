@@ -1,0 +1,14 @@
+{
+  "name": "jcal",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A beautiful, touch-first family wall calendar for Raspberry Pi: Google Calendar, Google Drive photos, weather, seasonal backgrounds.",
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  }
+}

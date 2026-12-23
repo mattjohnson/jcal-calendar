@@ -1,0 +1,119 @@
+<style>
+  .d { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; max-width: 980px; margin: 28px auto; padding: 0 20px; }
+  .d h1 { font-size: 28px; margin: 0 0 4px; }
+  .d h2 { font-size: 20px; margin: 34px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  .d .meta { color: #666; font-size: 13px; }
+  .d table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0 18px; }
+  .d th, .d td { border: 1px solid #d8d8d8; padding: 7px 9px; vertical-align: top; text-align: left; }
+  .d th { background: #f4f5f7; }
+  .d code { background: #f2f2f4; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .d pre { background: #f2f2f4; padding: 10px 12px; border-radius: 8px; font-size: 13px; overflow-x: auto; }
+  .d svg { width: 100%; height: auto; display: block; margin: 12px 0; }
+  .d .ok { color: #1a7f37; font-weight: 600; } .d .no { color: #b42318; font-weight: 600; } .d .maybe { color: #9a6700; font-weight: 600; }
+</style>
+<div class="d">
+  <h1>Flutter port</h1>
+  <div class="meta">Branch <code>flutter-port</code>, folder <code>app/</code> · December 2026 · Raspberry Pi 4, 4 GB · Flutter 3.47.9 · flutterpi_tool 0.13.0</div>
+
+  <h2>Where it stands</h2>
+  <table>
+    <tr><th>Part</th><th>Status</th><th>Notes</th></tr>
+    <tr><td>App, every feature of the web version</td><td class="ok">Built</td><td>See the checklist at the end. One native app, no server.</td></tr>
+    <tr><td>Tests</td><td class="ok">24 pass</td><td>The web suite ported to Dart, plus the SVG icon parser, event fields and weather hours. Every screen is rendered offscreen at 1920×1080, in portrait, and at 1280×800 with 150% text. A layout overflow fails the test.</td></tr>
+    <tr><td>Real Google data</td><td class="ok">Works</td><td>Checked on the Mac against a copy of the real <code>data/</code>: calendars, events, Drive photos, Wikimedia backgrounds and weather.</td></tr>
+    <tr><td>Builds for the Pi</td><td class="ok">Works on Linux</td><td>Rehearsed in a Debian Trixie arm64 container (the base of Raspberry Pi OS): flutter-pi builds from source, the 24 tests pass, and the bundle builds in about a minute (app 6 MB, Pi 4 engine 21 MB). On an Apple Silicon Mac, flutterpi_tool needs Rosetta.</td></tr>
+    <tr><td>Running on the Pi</td><td class="maybe">Not yet</td><td>The Pi wasn't on the network. Unknowns: touch input, DRM permissions for the service user, and frame times.</td></tr>
+    <tr><td>Faster than Chromium?</td><td class="maybe">Unmeasured</td><td>That's the point of the port, so it gets measured on the Pi before the branch merges (see <i>Measuring</i>).</td></tr>
+  </table>
+
+  <h2>Architecture</h2>
+  <p>Flutter talks to Google itself, so the Node server is gone. The app reads and writes the same files as the web version, so a Pi can switch between them and keep its connected accounts and settings.</p>
+  <svg viewBox="0 0 900 320" role="img" aria-label="The Flutter app on the Pi reads the jcal files and talks to Google and other services; a laptop connects accounts through an SSH tunnel">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+    <rect x="10" y="10" width="560" height="300" rx="16" fill="#f6f8fb" stroke="#b9c3d3"/>
+    <text x="30" y="40" font-size="16" font-weight="600" fill="#334">Raspberry Pi (console boot, no desktop)</text>
+    <rect x="40" y="60" width="190" height="225" rx="12" fill="#fff" stroke="#8a8f98" stroke-width="2"/>
+    <text x="135" y="88" font-size="15" font-weight="600" text-anchor="middle">~/jcal</text>
+    <text x="135" y="118" font-size="13" text-anchor="middle" fill="#555">.env</text>
+    <text x="135" y="142" font-size="13" text-anchor="middle" fill="#555">data/accounts.json</text>
+    <text x="135" y="166" font-size="13" text-anchor="middle" fill="#555">data/settings.json</text>
+    <text x="135" y="190" font-size="13" text-anchor="middle" fill="#555">data/photo-cache/</text>
+    <text x="135" y="214" font-size="13" text-anchor="middle" fill="#555">data/bg-cache/</text>
+    <text x="135" y="250" font-size="12" text-anchor="middle" fill="#777">same files as the web app</text>
+    <rect x="270" y="60" width="270" height="225" rx="12" fill="#fff" stroke="#02569b" stroke-width="2"/>
+    <text x="405" y="88" font-size="15" font-weight="600" text-anchor="middle">Flutter app (flutter-pi)</text>
+    <text x="405" y="112" font-size="13" text-anchor="middle" fill="#555">full screen through DRM/KMS</text>
+    <text x="405" y="140" font-size="13" text-anchor="middle" fill="#555">calendar, widgets, dialogs,</text>
+    <text x="405" y="158" font-size="13" text-anchor="middle" fill="#555">settings, on-screen keyboard</text>
+    <text x="405" y="186" font-size="13" text-anchor="middle" fill="#555">Google calls, token refresh,</text>
+    <text x="405" y="204" font-size="13" text-anchor="middle" fill="#555">photo and background caches</text>
+    <text x="405" y="232" font-size="13" text-anchor="middle" fill="#555">sign-in listener (10 min,</text>
+    <text x="405" y="250" font-size="13" text-anchor="middle" fill="#555">only while connecting)</text>
+    <line x1="270" y1="172" x2="232" y2="172" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+    <rect x="620" y="30" width="260" height="110" rx="12" fill="#fff" stroke="#b9c3d3"/>
+    <text x="750" y="65" font-size="14" font-weight="600" text-anchor="middle">Google Calendar · Drive</text>
+    <text x="750" y="88" font-size="13" text-anchor="middle" fill="#555">Places · Wikimedia Commons</text>
+    <text x="750" y="111" font-size="13" text-anchor="middle" fill="#555">Open-Meteo</text>
+    <rect x="620" y="190" width="260" height="100" rx="12" fill="#fff" stroke="#b9c3d3"/>
+    <text x="750" y="222" font-size="14" font-weight="600" text-anchor="middle">Your laptop</text>
+    <text x="750" y="245" font-size="13" text-anchor="middle" fill="#555">SSH tunnel → /connect to sign in</text>
+    <text x="750" y="266" font-size="13" text-anchor="middle" fill="#555">SSH → edit settings.json</text>
+    <line x1="540" y1="100" x2="618" y2="85" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+    <line x1="618" y1="240" x2="542" y2="240" stroke="#555" stroke-width="1.5" marker-end="url(#a)"/>
+  </svg>
+
+  <h2>Versions</h2>
+  <ul>
+    <li><b>Flutter 3.47.9</b>, not the newest stable (3.50.3), because flutterpi_tool 0.13.0, the newest, supports Flutter 3.47.x only. Move up when flutterpi_tool does: change <code>FLUTTER_VERSION</code> in <code>app/deploy/build.sh</code>.</li>
+    <li><b>No packages</b> besides <code>flutter_lints</code> 6.0.0 (latest). HTTP is <code>dart:io</code>, icons are SVG paths drawn by a small parser, and the font is Outfit (variable weight) bundled under the OFL.</li>
+    <li><b>flutter-pi</b> has no releases, so <code>app/deploy/install-pi.sh</code> builds a pinned commit. The copy flutterpi_tool puts in the bundle is older and lacks <code>--pixel-ratio</code>; without it the UI scales with the screen's reported size (about 1.5× on a 15.6" 1080p screen). The service pins it to 1, the same as Chromium at 100%.</li>
+  </ul>
+
+  <h2>Performance: what the code does</h2>
+  <ol>
+    <li><b>No live blur.</b> Each background is blurred once when it loads, at a quarter of its size, with the frost's saturation and brightness baked in. A glass panel draws its slice of that blurred copy (one textured quad) plus a tint. No <code>BackdropFilter</code> anywhere.</li>
+    <li><b>Slow zoom at 12 fps.</b> The Ken Burns zoom ticks 12 times a second, not 60. Only the background layers repaint; panel contents are separate layers. It can be turned off in Look.</li>
+    <li><b>Photos decoded at the size shown.</b> The sidebar photo decodes at its on-screen width, about 375 px, and backgrounds decode at screen size, off the UI thread.</li>
+    <li><b>The clock repaints once a minute,</b> behind its own repaint boundary. The calendar rebuilds when data changes and once a minute (for the now-line).</li>
+    <li><b>Cheap drawing.</b> No shadows on cards, no blur on dialogs (they're opaque), and no text shadows except on the photo frame.</li>
+  </ol>
+
+  <h2>Measuring (before merging)</h2>
+  <ol>
+    <li>On the Pi with the web version: record idle CPU (<code>top</code>, 1 minute) and frame times during a background crossfade with slow zoom on.</li>
+    <li>Switch to Flutter (below), and record the same. For frame times, run a profile build from the Mac or Linux: <code>flutterpi_tool devices add you@jcal.local</code>, then <code>flutterpi_tool run -d jcal --profile</code>, and open DevTools.</li>
+    <li>Merge when Flutter is clearly better: 95% of frames under 16 ms during crossfades, and lower idle CPU than Chromium.</li>
+  </ol>
+
+  <h2>Installing on the Pi</h2>
+  <p>The Pi needs the web version's setup first (repo at <code>~/jcal</code>, <code>.env</code>, a connected account). Then:</p>
+  <pre>cd ~/jcal &amp;&amp; git fetch &amp;&amp; git checkout flutter-port
+./app/deploy/install-pi.sh      # flutter-pi, the Flutter SDK (~2 GB, in ~/.cache/jcal), the app, the service
+sudo reboot</pre>
+  <ul>
+    <li>The Pi boots to the console, and <code>jcal-flutter.service</code> runs the app full screen. Logs: <code>journalctl -u jcal-flutter</code>.</li>
+    <li>Going back to the web version is one line, printed at the end of the install.</li>
+  </ul>
+
+  <h2>What changes that you'd notice</h2>
+  <table>
+    <tr><th>Thing</th><th>Web version</th><th>Flutter</th></tr>
+    <tr><td>Connecting a Google account</td><td>Sign in on the screen, or from a laptop through the tunnel</td><td>From a laptop only: tap Connect on the screen, then on the laptop run <code>ssh -L PORT:localhost:PORT you@jcal.local</code> and open <code>http://localhost:PORT/connect</code>. The screen shows these steps. There's no browser on the Pi.</td></tr>
+    <tr><td>Changing settings remotely</td><td>The Settings page through the tunnel</td><td>Edit <code>~/jcal/data/settings.json</code> over SSH. The screen picks it up within a minute.</td></tr>
+    <tr><td>Developing</td><td>Edit, then reload the browser</td><td><code>flutter run -d macos</code> with hot reload; <code>flutter test</code> renders every screen. Commands are in <code>app/README.md</code>.</td></tr>
+  </table>
+
+  <h2>Feature checklist</h2>
+  <table>
+    <tr><th>Area</th><th>Features</th><th></th></tr>
+    <tr><td>Calendar</td><td>Week (rolling, Sunday or Monday start), month with "+N more", 14-day agenda. Today marker, now-line, arrows, swipe, Today. Back to the default view 10 minutes after the last touch, and on to the new week at midnight. Calendars on/off. "Updated" time. Last events kept when offline. "Reconnect" banner when a sign-in expires. Days become rows when the columns are too narrow for the text size.</td><td class="ok">Done</td></tr>
+    <tr><td>Events</td><td>Details (location, notes as text, attendees, repeating), add, edit, delete (two taps). The picker starts on "Family". All-day and multi-day, hour/minute steppers with AM/PM, lengths, address suggestions (needs the Places key), mini calendar, notes only saved if edited. Tap a month day for its events.</td><td class="ok">Done</td></tr>
+    <tr><td>Widgets</td><td>Clock (12/24 hour, greeting), weather (5 days; tap for 12 hours and 7 days, wind, humidity, sunrise and sunset), photos (crossfade; tap for the slideshow), Up next (8 events, 2 days, "Happening now"), this day in history (tap for the story, photo credit and a QR code; photos kept in <code>data/history-cache/</code>). Reorder, on/off, column width.</td><td class="ok">Done</td></tr>
+    <tr><td>Layouts</td><td>Widgets left or right, calendar only, photo frame (clock, date, next 3 events), portrait.</td><td class="ok">Done</td></tr>
+    <tr><td>Look</td><td>Seasonal and holiday backgrounds with credits, family photos, gradient, custom URL. Tint, frost, dim, slow zoom, text size.</td><td class="ok">Done</td></tr>
+    <tr><td>Display</td><td>Night dimming (a tap wakes it for 2 minutes and isn't passed through), idle photo frame, one-tap exit, on-screen keyboard, new accounts and edited settings picked up within a minute, daily refresh at 3:30.</td><td class="ok">Done</td></tr>
+    <tr><td>Settings</td><td>Calendars (on/off, colors, accounts), Photos, Look, Layout, Weather (town search, units), Display. Each tab keeps its scroll position.</td><td class="ok">Done</td></tr>
+    <tr><td>Remote Settings page</td><td>Replaced by editing <code>settings.json</code> over SSH.</td><td class="maybe">Changed</td></tr>
+    <tr><td>On the Pi</td><td>Touch, the service user's screen and input permissions, frame times.</td><td class="maybe">To check</td></tr>
+  </table>
+</div>

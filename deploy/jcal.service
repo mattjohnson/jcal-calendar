@@ -1,0 +1,21 @@
+[Unit]
+Description=jcal family wall calendar
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__NODE__ --env-file-if-exists=.env server/index.js
+Restart=always
+UMask=0077
+NoNewPrivileges=yes
+# The server can write only its data: not its own code, or anything else that runs later as this user
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=-__DIR__/data
+PrivateTmp=yes
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

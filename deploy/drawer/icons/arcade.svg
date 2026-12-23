@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Pixel art on a 24 by 24 grid, so each pixel is exactly 2 by 2 at the drawer's 48 px. -->
+  <path fill="#5b2bd6" d="M0 0h24v24H0z"/>
+  <path fill="#7c4df0" d="M2 4h1v1H2zM21 3h1v1h-1zM3 10h1v1H3zM20 9h1v1h-1zM2 17h1v1H2zM21 18h1v1h-1z"/>
+  <path fill="#1b1036" d="M6 2h12v11h1v3h-1v6H6v-6H5v-3h1z"/>
+  <path fill="#ffc94d" d="M7 3h10v2H7z"/>
+  <path fill="#ef4b5f" d="M8 3h1v2H8zM11 3h2v2h-2zM15 3h1v2h-1z"/>
+  <path fill="#0b3b4a" d="M7 6h10v6H7z"/>
+  <path fill="#5dfc9b" d="M10 7h1v1h-1zM13 7h1v1h-1zM9 8h6v1H9zM9 9h1v1H9zM11 9h2v1h-2zM14 9h1v1h-1zM9 10h6v1H9zM9 11h1v1H9zM14 11h1v1h-1z"/>
+  <path fill="#ff5fb0" d="M5 13h14v3H5z"/>
+  <path fill="#fff" d="M8 14h1v1H8z"/>
+  <path fill="#1b1036" d="M8 15h1v1H8z"/>
+  <path fill="#ffe27a" d="M13 14h1v1h-1z"/>
+  <path fill="#5de1ff" d="M15 14h1v1h-1z"/>
+  <path fill="#3a2470" d="M8 17h8v4H8z"/>
+  <path fill="#ffc94d" d="M10 18h1v2h-1zM13 18h1v2h-1z"/>
+</svg>

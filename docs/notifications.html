@@ -1,0 +1,216 @@
+<style>
+  .d { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; max-width: 980px; margin: 28px auto; padding: 0 20px; }
+  .d h1 { font-size: 28px; margin: 0 0 4px; }
+  .d h2 { font-size: 20px; margin: 34px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  .d .meta { color: #666; font-size: 13px; }
+  .d table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0 18px; }
+  .d th, .d td { border: 1px solid #d8d8d8; padding: 7px 9px; vertical-align: top; text-align: left; }
+  .d th { background: #f4f5f7; }
+  .d code { background: #f2f2f4; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .d svg { width: 100%; height: auto; display: block; margin: 12px 0; }
+  .d .key { background: #eef6ff; border-left: 4px solid #2f6fd6; padding: 8px 14px; margin: 16px 0; }
+  .d .note { background: #fff8e1; border-left: 4px solid #f5b400; padding: 8px 14px; margin: 12px 0; }
+  .d .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #eef3ff; color: #2851a3; }
+</style>
+<div class="d">
+  <h1>jcal: the "what's new" bell</h1>
+  <div class="meta">The bell next to Settings · December 2026 · built in the web version (<code>server/notifications.js</code>); the Flutter app doesn't have it yet</div>
+
+  <div class="key">
+    <strong>In short:</strong> for every event, Google stores who created it (<code>creator.email</code>) and when
+    (<code>created</code>). Every 15 minutes the Pi asks Google "what changed since my last check?", keeps the events
+    that someone else added, and shows how many there are on a bell. It needs no new Google permission,
+    because the calendar access jcal already has covers this.
+  </div>
+
+  <h2>What Google tells us about each event</h2>
+  <table>
+    <tr><th>Field</th><th>What it holds</th><th>What the bell uses it for</th></tr>
+    <tr><td><code>created</code></td><td>When the event was first made</td><td>Is it new since the last check?</td></tr>
+    <tr><td><code>creator.email</code></td><td>The Google account that made it</td><td>Was it someone other than the screen's own account?</td></tr>
+    <tr><td><code>creator.displayName</code></td><td>Their name, "if available"</td><td>Who to show as "added by". In practice it's usually empty (see <a href="#names">Names</a>).</td></tr>
+    <tr><td><code>status: cancelled</code></td><td>The event was deleted</td><td>Takes it off the list</td></tr>
+    <tr><td><code>recurrence</code></td><td>The repeat rule of a repeating event</td><td>A new weekly practice is one entry, not 30</td></tr>
+  </table>
+
+  <p>I checked these fields against real calendars (read-only). "The owner" is whoever's account is connected to the screen:</p>
+  <ul>
+    <li><strong>Events the owner adds on their phone:</strong> the creator is the owner's address.</li>
+    <li><strong>An event someone else added and invited the owner to:</strong> the creator is that person's address. The event is
+      on the owner's calendar, with the owner listed as a guest who hasn't replied yet.</li>
+    <li><code>creator.displayName</code> was missing from every event I looked at, even for people Google knows by name.</li>
+  </ul>
+
+  <h2>How it works</h2>
+  <svg viewBox="0 0 960 210" role="img" aria-label="Google Calendar to Pi server to a small file to the screen's bell">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker></defs>
+    <g font-family="system-ui, -apple-system, sans-serif" text-anchor="middle">
+      <rect x="10" y="40" width="180" height="90" rx="12" fill="#eef3ff" stroke="#2f6fd6"/>
+      <text x="100" y="78" font-size="16" font-weight="700" fill="#1d1d1f">Google Calendar</text>
+      <text x="100" y="102" font-size="13" fill="#555">Family, your calendar…</text>
+
+      <rect x="260" y="40" width="210" height="90" rx="12" fill="#f4f5f7" stroke="#888"/>
+      <text x="365" y="70" font-size="16" font-weight="700" fill="#1d1d1f">Pi server</text>
+      <text x="365" y="94" font-size="13" fill="#555">every 15 min: what changed?</text>
+      <text x="365" y="114" font-size="13" fill="#555">keeps adds by other people</text>
+
+      <rect x="540" y="40" width="170" height="90" rx="12" fill="#f4f5f7" stroke="#888"/>
+      <text x="625" y="78" font-size="16" font-weight="700" fill="#1d1d1f">notifications.json</text>
+      <text x="625" y="102" font-size="13" fill="#555">on the Pi, survives reboots</text>
+
+      <rect x="780" y="40" width="170" height="90" rx="12" fill="#fff4f2" stroke="#d93025"/>
+      <text x="865" y="70" font-size="16" font-weight="700" fill="#1d1d1f">Screen</text>
+      <text x="865" y="94" font-size="13" fill="#555">bell with a count</text>
+      <text x="865" y="114" font-size="13" fill="#555">tap: the list · Clear</text>
+
+      <path d="M190 85H256" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="224" y="30" font-size="12" fill="#555">changed since</text>
+      <text x="224" y="44" font-size="12" fill="#555">last check</text>
+      <path d="M470 85H536" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="504" y="72" font-size="12" fill="#555">new items</text>
+      <path d="M710 85H776" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="744" y="72" font-size="12" fill="#555">count, list</text>
+
+      <path d="M865 130V170H625V134" fill="none" stroke="#d93025" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="745" y="192" font-size="12" fill="#d93025">Clear empties the list</text>
+    </g>
+  </svg>
+
+  <p>Every 15 minutes, for each calendar that counts, the Pi asks Google for events changed since the last check
+  (<code>events.list</code> with <code>updatedMin</code>, the time of the last check). The answer is usually empty,
+  so this is cheap. Google also returns events deleted since then, which lets the Pi take them off the list.</p>
+
+  <p><strong>Why 15 minutes and not 5</strong> (the events' refresh): someone looks at the bell a few times a day, so a
+  quarter of an hour is soon enough, and it makes a third as many requests. The screen asks the Pi when it starts and then
+  every 15 minutes (<code>GET /api/notifications</code>), and each ask runs one check. With the screen off, nothing is
+  checked and nothing is lost: the next check covers everything since the last one.</p>
+
+  <p><strong>The rule.</strong> An event goes on the list only if all four of these are true:</p>
+  <ol>
+    <li><strong>It's new.</strong> It was created after the last check. Edits to older events don't count.</li>
+    <li><strong>Someone else made it.</strong> <code>creator.email</code> isn't one of the accounts connected in
+      Settings. This also skips everything added on the screen, because the screen saves events as the owner.</li>
+    <li><strong>It's on a calendar the family adds to:</strong> one the screen shows and the owner can edit. Read-only
+      calendars are skipped, such as the sports schedules, holiday calendars and a team's imported schedule.
+      Otherwise every new game of the season would light up the bell.</li>
+    <li><strong>It still exists.</strong> If an event is deleted before anyone looks, it comes off the list.</li>
+  </ol>
+
+  <div class="note">Don't use Google's <code>creator.self</code> flag for rule 2. Google defines it as "the creator
+  corresponds to the calendar on which this copy of the event appears". On a shared calendar like Family, whose
+  address is the calendar's own and not the owner's, it would say "not the owner" even for the owner's own events.
+  Comparing email addresses works on every calendar.</div>
+
+  <h2>On screen</h2>
+  <svg viewBox="0 0 1000 420" role="img" aria-label="Mockup: a bell with a red 3 badge left of the settings gear, and a sheet listing three new events">
+    <g font-family="system-ui, -apple-system, sans-serif">
+      <rect x="0" y="0" width="1000" height="420" rx="18" fill="#22303f"/>
+      <text x="24" y="52" font-size="26" font-weight="700" fill="#fff">December 2026</text>
+      <rect x="330" y="24" width="240" height="40" rx="20" fill="#ffffff22"/>
+      <rect x="333" y="27" width="78" height="34" rx="17" fill="#ffffff44"/>
+      <g font-size="15" fill="#fff" text-anchor="middle"><text x="372" y="49">Week</text><text x="450" y="49">Month</text><text x="530" y="49">Agenda</text></g>
+      <circle cx="600" cy="44" r="20" fill="#ffffff22"/><path d="M604 36l-8 8 8 8" stroke="#fff" stroke-width="2.4" fill="none"/>
+      <rect x="630" y="24" width="84" height="40" rx="20" fill="#ffffff22"/><text x="672" y="49" font-size="15" fill="#fff" text-anchor="middle">Today</text>
+      <circle cx="744" cy="44" r="20" fill="#ffffff22"/><path d="M740 36l8 8-8 8" stroke="#fff" stroke-width="2.4" fill="none"/>
+      <rect x="774" y="24" width="84" height="40" rx="20" fill="#4f8cff"/><text x="816" y="49" font-size="15" fill="#fff" text-anchor="middle">+ Add</text>
+      <circle cx="888" cy="44" r="21" fill="#ffffff44" stroke="#fff" stroke-width="1.5"/>
+      <path d="M880 50v-7a8 8 0 0 1 16 0v7l2 3h-20z M885 56a3 3 0 0 0 6 0" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/>
+      <circle cx="905" cy="28" r="11" fill="#d93025" stroke="#22303f" stroke-width="2"/><text x="905" y="33" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+      <circle cx="940" cy="44" r="20" fill="#ffffff22"/><circle cx="940" cy="44" r="5" stroke="#fff" stroke-width="2" fill="none"/>
+      <circle cx="940" cy="44" r="10" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+
+      <g fill="#ffffff10"><rect x="24" y="90" width="72" height="310" rx="8"/><rect x="104" y="90" width="72" height="310" rx="8"/><rect x="184" y="90" width="72" height="310" rx="8"/><rect x="264" y="90" width="72" height="310" rx="8"/><rect x="344" y="90" width="72" height="310" rx="8"/><rect x="424" y="90" width="72" height="310" rx="8"/></g>
+
+      <rect x="530" y="80" width="450" height="320" rx="16" fill="#f7f8fa"/>
+      <text x="554" y="120" font-size="19" font-weight="700" fill="#1d1d1f">New on the calendar</text>
+      <rect x="880" y="98" width="78" height="34" rx="17" fill="#e6e8ec"/><text x="919" y="120" font-size="14" fill="#1d1d1f" text-anchor="middle">Clear</text>
+
+      <g font-size="15" fill="#1d1d1f">
+        <line x1="554" y1="146" x2="958" y2="146" stroke="#e1e3e8"/>
+        <circle cx="562" cy="176" r="7" fill="#34a853"/>
+        <text x="580" y="172" font-weight="600">Soccer practice</text>
+        <text x="580" y="194" font-size="13" fill="#666">Every Tue · 5:00 PM · Family</text>
+        <text x="958" y="172" font-size="13" fill="#666" text-anchor="end">Emily</text>
+        <text x="958" y="194" font-size="13" fill="#999" text-anchor="end">2 h ago</text>
+
+        <line x1="554" y1="216" x2="958" y2="216" stroke="#e1e3e8"/>
+        <circle cx="562" cy="246" r="7" fill="#4f8cff"/>
+        <text x="580" y="242" font-weight="600">Book club</text>
+        <text x="580" y="264" font-size="13" fill="#666">Thu, Jan 8 · 7:00 PM · Home</text>
+        <text x="958" y="242" font-size="13" fill="#666" text-anchor="end">Mike</text>
+        <text x="958" y="264" font-size="13" fill="#999" text-anchor="end">yesterday</text>
+
+        <line x1="554" y1="286" x2="958" y2="286" stroke="#e1e3e8"/>
+        <circle cx="562" cy="316" r="7" fill="#f4511e"/>
+        <text x="580" y="312" font-weight="600">Weekend trip</text>
+        <text x="580" y="334" font-size="13" fill="#666">Fri, Feb 13 – Sun, Feb 15 · Family</text>
+        <text x="958" y="312" font-size="13" fill="#666" text-anchor="end">Emily</text>
+        <text x="958" y="334" font-size="13" fill="#999" text-anchor="end">Mon</text>
+        <line x1="554" y1="356" x2="958" y2="356" stroke="#e1e3e8"/>
+      </g>
+      <text x="755" y="384" font-size="12" fill="#999" text-anchor="middle">Example names and events</text>
+    </g>
+  </svg>
+  <ul>
+    <li>The bell sits just left of the gear. When nothing is new, it shows as a plain bell with no badge.</li>
+    <li>The badge is a red circle with the count, as on an iPhone. Above nine it reads <code>9+</code>.</li>
+    <li>Tapping the bell opens a sheet like the to-do list's. It lists the newest first. Each row shows the calendar's
+      color, the title, when the event is, who added it and how long ago.</li>
+    <li>Tapping a row opens that event's card, which already exists for the calendar views.</li>
+    <li><strong>Clear</strong> empties the list, and the badge goes away.</li>
+  </ul>
+
+  <h3 id="names">Names</h3>
+  <p>Google rarely fills in the creator's name, so the Pi uses the first of these that exists, and the screen shows
+  the first name only ("Jane added it 2 hrs ago"):</p>
+  <ol>
+    <li><code>creator.displayName</code>, when Google gives it.</li>
+    <li>The name on that event's guest list for the creator's address. Guest lists often carry names when the creator field doesn't.</li>
+    <li>The address itself: <code>jane.doe92@…</code> becomes "Jane".</li>
+  </ol>
+  <p>A "who's who" setting for entering names by hand is possible later. It's left out because the third option
+  should already read well for family Gmail addresses.</p>
+
+  <h2>Edge cases</h2>
+  <table>
+    <tr><th>Case</th><th>What happens</th></tr>
+    <tr><td>The very first check</td><td>It only records the time. Nothing older counts, so the bell doesn't start out showing every event ever made.</td></tr>
+    <tr><td>The Pi was off or offline for a day</td><td>The next check asks for everything since the last good check, so nothing is missed. Google's docs set no limit, but in testing Google answered up to 28 days back and refused 29 (a <code>410</code>: "The requested minimum modification time lies too far in the past"). After an outage that long, the Pi starts over from now, and adds made during the outage don't show.</td></tr>
+    <tr><td>The same event comes back in two checks</td><td>Each check counts only events created in its own window, from the last check up to this one, so nothing is counted twice and nothing comes back after a Clear.</td></tr>
+    <tr><td>The Pi's clock is a little off</td><td>Each window ends a minute before the check, so a Pi clock running ahead of Google's can't skip an event. An event made in that last minute shows up at the next check.</td></tr>
+    <tr><td>A calendar is hidden, then shown again weeks later</td><td>It starts fresh, so the bell doesn't fill with weeks of old adds.</td></tr>
+    <tr><td>Someone edits an event that's on the list</td><td>The list shows it as it is now.</td></tr>
+    <tr><td>A repeating event</td><td>One entry ("Every Tue"). Changing one week of an old series doesn't count, because the series isn't new.</td></tr>
+    <tr><td>Someone moves or renames an old event</td><td>Not shown. This could become a second kind of entry later ("moved to 6 PM").</td></tr>
+    <tr><td>Someone adds 40 school dates at once</td><td>40 entries and a <code>9+</code> badge. Grouping by person can come later if this happens.</td></tr>
+    <tr><td>An invitation the owner hasn't answered</td><td>It counts. It's on their calendar, and someone else made it.</td></tr>
+  </table>
+
+  <h2>Options I didn't pick</h2>
+  <table>
+    <tr><th>Option</th><th>Why not</th></tr>
+    <tr><td>Google push notifications (<code>events.watch</code>)</td><td>Google calls a web address the moment something changes. That address must be public HTTPS with a real certificate, which a Pi on home Wi-Fi doesn't have. The channels also expire and have to be renewed. A push only says "something changed", so the Pi still has to ask what. On a wall calendar, a 5-minute delay is fine.</td></tr>
+    <tr><td>Google's sync tokens</td><td>This is Google's official way to sync changes, but the first call downloads every event a calendar has ever had. <code>updatedMin</code> gets the same answer without that.</td></tr>
+    <tr><td>Comparing the screen's events before and after each refresh</td><td>This only sees the weeks on screen, so an event someone adds for March would be missed.</td></tr>
+    <tr><td>A hidden marker on events made on the screen</td><td>Not needed, because rule 2 already skips them. It would only matter if the owner's own phone adds should count (default 2 below).</td></tr>
+  </table>
+
+  <h2>Cost</h2>
+  <ul>
+    <li><strong>Google:</strong> each check is one request for the calendar list, plus one small request per family
+      calendar. For 5 calendars that's about 600 a day, far under Google's free limits.</li>
+    <li><strong>Permissions:</strong> none to add. The <code>calendar.events</code> access jcal already has covers
+      reading who created an event. Nobody has to sign in again.</li>
+    <li><strong>Code:</strong> on the server, <code>server/notifications.js</code> and the list in
+      <code>data/notifications.json</code>. On the screen, the bell, the badge and the sheet. The Flutter app, which
+      talks to Google directly, would need the same. Like the to-do list, it isn't there yet.</li>
+  </ul>
+
+  <h2>Defaults chosen (each is a small change)</h2>
+  <ol>
+    <li><strong>Every account connected on the screen counts as the owner.</strong> If a second person's is connected too,
+      their adds won't show. In that case the rule should name one address only.</li>
+    <li><strong>The owner's own adds from their phone don't show,</strong> because they already know about them.</li>
+    <li><strong>Only new events show,</strong> not moved or deleted ones.</li>
+  </ol>
+</div>

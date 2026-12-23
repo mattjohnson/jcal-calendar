@@ -1,0 +1,41 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env: # The owner's pushes to the private repo use their own machine. Everything else gets a throwaway GitHub one.
+  TRUFFLEHOG: 3.101.0
+  TRUFFLEHOG_SHA256: 24238c8ce1fd697755db00a229378c629e1f99bef43649e26632e845c3dcf0ea
+jobs:
+  test:
+    runs-on: ${{ fromJSON(github.event.repository.private && github.repository == 'mattjohnson/jcal' && github.actor == github.repository_owner && '["self-hosted","linux","arm64"]' || '["ubuntu-24.04-arm"]') }}
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      # Actions are pinned to a commit, because a tag can be moved to other code; Dependabot proposes updates
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+  secrets: # credentials anywhere in the history
+    runs-on: ${{ fromJSON(github.event.repository.private && github.repository == 'mattjohnson/jcal' && github.actor == github.repository_owner && '["self-hosted","linux","arm64"]' || '["ubuntu-24.04-arm"]') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: TruffleHog
+        run: |
+          dir=$(mktemp -d)
+          curl -sSfL -o "$dir/t.tgz" "https://github.com/trufflesecurity/trufflehog/releases/download/v$TRUFFLEHOG/trufflehog_${TRUFFLEHOG}_linux_arm64.tar.gz"
+          echo "$TRUFFLEHOG_SHA256  $dir/t.tgz" | sha256sum -c
+          tar -xzf "$dir/t.tgz" -C "$dir" trufflehog
+          "$dir/trufflehog" git "file://$PWD" --no-verification --no-update --fail

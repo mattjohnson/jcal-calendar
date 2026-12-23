@@ -1,0 +1,17 @@
+[Unit]
+Description=jcal family calendar (Flutter, full screen on the console)
+After=systemd-user-sessions.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=__USER__
+SupplementaryGroups=render video input
+Environment=JCAL_HOME=__DIR__
+# --pixel-ratio 1: the same scale as Chromium at 100%, whatever physical size the screen reports
+ExecStart=/usr/local/bin/flutter-pi --release --pixel-ratio 1 __DIR__/app/__BUNDLE__
+Restart=always
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

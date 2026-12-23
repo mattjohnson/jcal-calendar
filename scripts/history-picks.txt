@@ -1,0 +1,182 @@
+# MM-DD YEAR keyword  (keyword: case-insensitive text that must appear in Wikipedia's blurb)
+01-01 1863 Emancipation
+01-01 1892 Ellis Island
+01-03 1959 Alaska
+01-07 1610 Galileo
+01-08 1815 New Orleans
+01-09 2007 iPhone
+01-10 1920 League of Nations
+01-11 1922 insulin
+01-15 1967 Super Bowl
+01-15 2009 Hudson | US Airways Flight 1549
+01-17 1991 Desert Storm
+01-18 1778 Cook
+01-21 1954 Nautilus
+01-24 1848 gold
+01-25 1924 Winter Olympics
+01-26 1788 First Fleet
+01-28 1958 Lego
+01-29 1886 Benz
+01-31 1958 Explorer
+02-04 1945 Yalta
+02-09 1964 Beatles
+02-11 1990 Mandela
+02-14 1876 telephone
+02-15 1965 flag
+02-18 1930 Pluto
+02-19 1945 Iwo Jima
+02-20 1962 Friendship 7 | Mercury-Atlas 6
+02-22 1980 hockey | Miracle on Ice
+02-23 1945 Suribachi
+03-01 1872 Yellowstone
+03-02 1836 Texas
+03-04 1789 Congress
+03-06 1836 Alamo
+03-10 1876 Bell
+03-12 1930 Salt
+03-13 1781 Uranus
+03-16 1926 rocket | Robert H. Goddard
+03-20 1852 Uncle Tom
+03-21 1965 Selma
+03-23 1775 Henry
+03-26 1953 polio
+03-30 1867 Alaska
+03-31 1889 Eiffel
+04-02 1513 Florida
+04-03 1860 Pony Express
+04-06 1896 Olympic
+04-06 1909 North Pole
+04-09 1865 Appomattox
+04-12 1861 Sumter
+04-12 1961 Gagarin
+04-12 1981 Space Shuttle
+04-13 1970 Apollo 13
+04-15 1947 Robinson
+04-18 1775 Revere
+04-19 1775 Lexington
+04-21 -753 Rome
+04-22 1970 Earth Day
+04-23 1985 Coke
+04-24 1990 Hubble
+04-25 1945 Elbe | Elbe Day
+04-30 1789 Washington
+04-30 1803 Louisiana
+05-01 1931 Empire State
+05-05 1961 Shepard
+05-06 1954 Bannister
+05-08 1945 Victory in Europe
+05-10 1869 transcontinental
+05-11 1997 Deep Blue
+05-14 1804 Lewis | Lewis and Clark Expedition
+05-17 1954 Brown | Brown v. Board of Education
+05-18 1980 St. Helens
+05-21 1927 Lindbergh
+05-24 1844 telegraph
+05-24 1883 Brooklyn Bridge
+05-25 1977 Star Wars
+05-27 1937 Golden Gate
+05-29 1953 Everest
+05-30 1911 Indianapolis | Indianapolis 500
+06-02 1953 Elizabeth | Coronation of Elizabeth II
+06-04 1942 Midway
+06-06 1944 Normandy
+06-12 1987 wall | Tear down this wall!
+06-14 1777 flag
+06-15 1215 Magna Carta
+06-16 1963 Tereshkova
+06-17 1775 Bunker Hill
+06-18 1815 Waterloo
+06-18 1983 Ride
+06-19 1865 Galveston | Juneteenth
+06-25 1876 Little Bighorn
+06-25 1950 Korea
+06-26 1945 Charter
+06-28 1919 Versailles
+07-01 1863 Gettysburg
+07-02 1776 independence
+07-04 1776 Declaration
+07-05 1996 Dolly
+07-06 1885 rabies | Louis Pasteur
+07-10 1962 Telstar
+07-14 1789 Bastille
+07-15 1799 Rosetta | Rosetta Stone
+07-16 1945 Trinity
+07-16 1969 Apollo 11
+07-20 1969 Apollo 11
+07-24 1911 Machu Picchu
+07-29 1958 NASA
+07-31 1971 Apollo 15
+08-02 1776 Declaration
+08-03 1492 Columbus
+08-07 1782 Merit
+08-12 1981 IBM
+08-15 1945 Japan
+08-15 1947 independence from British | Indian independence movement
+08-15 1969 Woodstock
+08-18 1920 Nineteenth
+08-21 1959 Hawaii | Statehood Day (Hawaii)
+08-24 1814 Washington | Burning of Washington
+08-27 1859 oil
+08-28 1963 Dream
+09-01 1939 Poland
+09-02 1945 surrender
+09-03 1783 Paris
+09-04 1882 Pearl Street
+09-06 1522 Victoria
+09-08 1966 Star Trek
+09-12 1962 Rice
+09-14 1814 McHenry
+09-15 1940 Battle of Britain
+09-16 1620 Mayflower
+09-17 1787 Constitution
+09-17 1862 Antietam
+09-22 1862 Emancipation
+09-24 1960 Enterprise
+09-26 1960 debate
+09-27 1825 Stockton
+09-28 1928 penicillin
+10-01 1908 Model T
+10-04 1957 Sputnik
+10-12 1492 Columbus
+10-14 1066 Hastings
+10-14 1947 sound
+10-16 1962 Cuba
+10-19 1781 Yorktown
+10-20 1973 Opera House
+10-24 1945 United Nations
+10-27 1904 subway | New York City Subway
+10-28 1886 Statue of Liberty
+10-28 1962 Khrushchev
+10-29 1929 stock | Wall Street crash of 1929
+10-31 1517 Theses
+11-02 1920 KDKA
+11-04 1922 Tutankhamun
+11-08 1895 X-ray
+11-09 1989 Berlin Wall
+11-10 1775 Marine
+11-11 1918 Armistice
+11-14 1969 Apollo 12
+11-18 1928 Steamboat Willie
+11-19 1863 Gettysburg Address
+11-21 1620 Mayflower
+11-24 1859 Origin of Species
+11-26 1922 Tutankhamun
+12-01 1955 Parks
+12-02 1942 chain reaction | Chicago Pile-1
+12-03 1967 heart | Christiaan Barnard
+12-05 1933 Prohibition
+12-06 1865 Thirteenth
+12-07 1941 Pearl Harbor
+12-10 1901 Nobel | Nobel Prize
+12-12 1901 Marconi
+12-14 1911 South Pole
+12-15 1791 Bill of Rights
+12-16 1773 Tea Party
+12-16 1944 Bulge
+12-17 1903 Wright
+12-20 1803 Louisiana
+12-21 1968 Apollo 8
+12-23 1947 transistor
+12-24 1914 truce
+12-25 1776 Delaware
+12-26 1776 Trenton

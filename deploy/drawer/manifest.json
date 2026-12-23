@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "jcal app drawer",
+  "version": "4",
+  "description": "An arrow on the edge of every page that opens the calendar's app drawer.",
+  "permissions": ["browsingData"],
+  "host_permissions": ["http://localhost:8080/*"],
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["drawer.js"], "run_at": "document_start" },
+    { "matches": ["<all_urls>"], "exclude_matches": ["http://localhost/*"], "js": ["keyboard.js"], "run_at": "document_start", "all_frames": true, "match_about_blank": true }],
+  "web_accessible_resources": [{ "resources": ["icons/*"], "matches": ["<all_urls>"] }]
+}
