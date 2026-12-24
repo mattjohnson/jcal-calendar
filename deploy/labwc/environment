@@ -1,0 +1,4 @@
+# What Raspberry Pi's own session sets: its graphics driver needs the first, and the second is a screen to draw on with no monitor
+WLR_DRM_FORCE_LIBLIFTOFF=1
+LABWC_FALLBACK_OUTPUT=NOOP-1
+XCURSOR_THEME=PiXtrix

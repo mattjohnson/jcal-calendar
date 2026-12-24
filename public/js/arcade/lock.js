@@ -1,4 +1,5 @@
 // The Arcade's lock: a PIN pad over everything, the game underneath included, so nobody loses a game to it.
+// The app drawer sends locked video sites here too, as arcade.html?next=<the site> (deploy/drawer/drawer.js).
 // The server keeps the lock and counts the wrong guesses (server/pin.js).
 import { $, api, toast, setHTML } from '../util.js';
 import { sfx } from './fx.js';
@@ -28,14 +29,17 @@ const TEASES = [
 const TIMES = [[15, '15 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [0, 'No limit']];
 
 const dlg = $('#lock');
+let video = new URLSearchParams(location.search).get('next'); // where to go once it's unlocked
+if (!video?.startsWith('https://')) video = null; // never a javascript: address
+const what = video ? 'Videos are' : 'The Arcade is';
 let onLock, digits = '', pin = '', tease = null, waitUntil = 0; // pin: the right one, while picking for how long
 let next = Math.floor(Math.random() * TEASES.length); // in turn from here, so none comes twice in a row
 
 function draw() {
   const wait = Math.ceil((waitUntil - Date.now()) / 60_000);
-  const [face, title, text] = pin ? ['🎉', 'Unlocked!', 'How long can the Arcade stay open?']
+  const [face, title, text] = pin ? ['🎉', 'Unlocked!', 'How long can the games and videos stay open?']
     : wait > 0 ? ['😴', 'The lock is taking a nap', `Ten wrong guesses wore it out! Try again in ${wait} ${wait === 1 ? 'minute' : 'minutes'}.`]
-      : [tease?.[0] ?? '🔒', 'The Arcade is locked', tease?.[1] ?? 'Ask a grown-up to type the PIN.'];
+      : [tease?.[0] ?? '🔒', `${what} locked`, tease?.[1] ?? 'Ask a grown-up to type the PIN.'];
   const keys = pin ? `<div class="times">${TIMES.map(([m, label]) => `<button class="big" data-minutes="${m}">${label}</button>`).join('')}<button class="big quiet" data-key="keep">Keep it locked</button></div>`
     : wait > 0 ? ''
       : `<div><p class="pin-dots" aria-label="${digits.length} digits typed">${'●'.repeat(digits.length) || '&nbsp;'}</p>
@@ -46,6 +50,11 @@ function draw() {
 export async function syncLock() {
   const s = await api('/api/arcade/lock');
   waitUntil = Date.now() + s.waitMs;
+  if (!s.locked && video) { // the lock stays up while the site loads; if it never does, the next check shows the games
+    location.replace(video);
+    video = null;
+    return;
+  }
   if (!s.locked) return dlg.close();
   if (!dlg.open) {
     if ($('.alarm[open]')) return; // a kitchen timer is ringing: its Stop button comes first

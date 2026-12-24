@@ -11,7 +11,7 @@ const openSettings = async (tab) => {
 };
 
 // Switching apps reuses the tab it was tapped in and closes any others, so only one site holds memory.
-chrome.runtime.onMessage.addListener(({ open, settings, erase, volume, keys }, sender, reply) => {
+chrome.runtime.onMessage.addListener(({ open, settings, erase, volume, keys, lock }, sender, reply) => {
   if (!sender.tab) return;
   // keyboard.js: a text box asks the page's top frame for the keys, and each key goes back to the box's frame.
   if (keys) {
@@ -23,6 +23,10 @@ chrome.runtime.onMessage.addListener(({ open, settings, erase, volume, keys }, s
     fetch('http://localhost:8080/api/volume', 'level' in volume ? { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(volume) } : {})
       .then((r) => (r.ok ? r.json() : { available: false })).catch(() => ({ available: false })).then(reply);
     return true; // the answer comes later
+  }
+  if (lock) {
+    fetch('http://localhost:8080/api/arcade/lock').then((r) => r.json()).catch(() => ({ locked: false })).then(reply);
+    return true;
   }
   if (erase) {
     return void chrome.browsingData.remove({}, { cookies: true, cache: true, history: true, downloads: true, formData: true,

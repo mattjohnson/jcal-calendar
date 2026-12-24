@@ -166,7 +166,7 @@ export function createApp({
       return saved;
     },
 
-    // The Arcade's lock (pin.js). Its page asks every 15 seconds, which is also how a time limit ends.
+    // The Arcade's lock (pin.js). Its page and the video sites ask every 15 seconds, which is also how a time limit ends.
     'GET /api/arcade/lock': () => pin.arcade.status(),
     'PUT /api/arcade/lock': async () => { await pin.arcade.lock(); return pin.arcade.status(); },
     'POST /api/arcade/unlock': async (req) => { const b = await body(req); await pin.arcade.unlock(b.pin, b.minutes); return pin.arcade.status(); },

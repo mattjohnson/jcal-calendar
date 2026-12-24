@@ -28,16 +28,24 @@
   function type(key) {
     const box = focused();
     if (!editable(box)) return;
-    // execCommand types as a person would: the site's own code sees it, and maxlength holds.
-    if (key === 'back') document.execCommand('delete');
-    else if (key === 'done') box.blur();
-    else if (key === 'enter') {
-      const enter = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
-      const go = box.dispatchEvent(new KeyboardEvent('keydown', enter));
-      box.dispatchEvent(new KeyboardEvent('keyup', enter));
-      if (go && box.tagName === 'INPUT') box.form?.requestSubmit();
-      else if (go) document.execCommand('insertLineBreak');
-    } else document.execCommand('insertText', false, key);
+    if (key === 'done') box.blur();
+    else if (key === 'back') press('Backspace', 8);
+    else if (key === 'enter') press('Enter', 13);
+    else for (const c of key) press(c, /[a-z0-9 ]/i.test(c) ? c.toUpperCase().charCodeAt(0) : 0); // '.com' is four keys
+  }
+  // As a real key does: keydown, the text unless the site handled the key itself (Disney+'s PIN boxes do), then keyup.
+  function press(key, keyCode) {
+    const box = focused();
+    const code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : /^\d$/.test(key) ? `Digit${key}` : key === ' ' ? 'Space' : key.length > 1 ? key : '';
+    const event = { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true, composed: true };
+    if (box.dispatchEvent(new KeyboardEvent('keydown', event))) {
+      // execCommand types as a person would: the site's own code sees it, and maxlength holds.
+      if (key === 'Backspace') document.execCommand('delete');
+      else if (key !== 'Enter') document.execCommand('insertText', false, key);
+      else if (box.tagName === 'INPUT') box.form?.requestSubmit();
+      else document.execCommand('insertLineBreak');
+    }
+    box.dispatchEvent(new KeyboardEvent('keyup', event));
   }
 
   // --- the top frame, which draws the keys ---

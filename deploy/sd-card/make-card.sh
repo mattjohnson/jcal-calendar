@@ -113,8 +113,6 @@ network:
       optional: true
 EOF
 fi
-# Draw at full size with no monitor attached (the kitchen touchscreen is 1920x1080, so this stays after it's plugged in)
-sed -i '' '1s/$/ video=HDMI-A-1:1920x1080@60D/' "$B/cmdline.txt"
 find "$B" -name '._*' -delete # macOS's extended-attribute files
 diskutil quiet eject "$DEV"; DEV=""
 

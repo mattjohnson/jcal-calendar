@@ -19,7 +19,7 @@ Team names belong to their teams. jcal isn't affiliated with or endorsed by any 
 
 ## The demo video
 
-`docs/demo.mp4` and `docs/demo.webp`: the photos are CC0 (public domain), from Unsplash by way of Wikimedia Commons, by Kari Shea,
+`docs/demo.mp4`, `docs/demo.webp` and the stills from it in `docs/site/`: the photos are CC0 (public domain), from Unsplash by way of Wikimedia Commons, by Kari Shea,
 Rodrigo De Mendoza, Georgia Dixon, Sebastien Gabriel, Q'AILA, Ryan Waxberg and Denin Williams. The music was made for the video. The calendar in it is made up.
 
 ## Unicode License v3

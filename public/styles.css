@@ -228,6 +228,7 @@ body.bold-headings :is(.cal-title h1, .day-head .num, .ag-date .num, .w-clock .t
 #banner { margin: 0 22px 8px; padding: 10px 16px; border-radius: 14px; background: rgba(255, 210, 122, 0.16); border: 1px solid rgba(255, 210, 122, 0.35); font-size: 0.95rem; }
 #banner button { text-decoration: underline; padding: 0 4px; }
 #cal-body { flex: 1; min-height: 0; position: relative; padding: 0 16px 16px; }
+#cal-body, #cal-body * { touch-action: pan-y; } /* or the browser takes a sideways swipe for itself, and the week doesn't change */
 
 /* Week */
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; height: 100%; }

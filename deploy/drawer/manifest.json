@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "jcal app drawer",
-  "version": "4",
+  "version": "5",
   "description": "An arrow on the edge of every page that opens the calendar's app drawer.",
   "permissions": ["browsingData"],
   "host_permissions": ["http://localhost:8080/*"],

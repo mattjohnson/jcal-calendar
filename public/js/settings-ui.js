@@ -117,7 +117,7 @@ export function openSettings(ctx, tab = 'calendars') {
         <div style="margin-top:22px"><button class="pill-btn primary" data-connect>Connect a Google account</button></div>
         <p class="help">Tip: create a shared “Family” calendar in Google Calendar, share it with everyone, and it shows up here automatically.
         Calendars shared with this account appear in the list above.</p>
-        <div class="set-row" style="margin-top:22px"><div class="lbl">PIN for account, Wi-Fi and Bluetooth changes, and the Arcade’s 🔒<small>${pinSet ? 'Connecting or disconnecting an account, joining a Wi-Fi network, adding or removing a Bluetooth device, or starting over asks for the PIN.' : 'Keeps little hands from connecting or disconnecting accounts, changing the Wi-Fi or Bluetooth, or erasing everything.'}</small></div>
+        <div class="set-row" style="margin-top:22px"><div class="lbl">PIN for account, Wi-Fi and Bluetooth changes, and the Arcade’s 🔒 (games and videos)<small>${pinSet ? 'Connecting or disconnecting an account, joining a Wi-Fi network, adding or removing a Bluetooth device, or starting over asks for the PIN.' : 'Keeps little hands from connecting or disconnecting accounts, changing the Wi-Fi or Bluetooth, or erasing everything.'}</small></div>
           ${pinSet ? '<button class="pill-btn" data-pin-change>Change</button><button class="pill-btn" data-pin-remove>Remove</button>' : '<button class="pill-btn" data-pin-change>Set a PIN</button>'}</div>`;
     },
 

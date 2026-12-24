@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <!-- Raspberry Pi OS makes a touchscreen act as a mouse, so a swipe drags instead of scrolling. -->
+  <touch mouseEmulation="no"/>
+  <!-- No arrow on the screen until someone moves a real mouse. -->
+  <windowRules><windowRule identifier="*"><action name="HideCursor"/></windowRule></windowRules>
+</openbox_config>

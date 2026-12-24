@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opens the calendar full-screen in Chromium once the server is up. Started by the desktop autostart.
+# Opens the calendar full-screen in Chromium once the server is up. Started by deploy/labwc/autostart, or the desktop's own autostart.
 URL="${JCAL_URL:-http://localhost:8080}"
 until curl -sf "$URL/api/status" >/dev/null; do sleep 2; done
 

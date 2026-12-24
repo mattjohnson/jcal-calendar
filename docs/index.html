@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- The public repository's home page: https://mattjohnson.github.io/jcal-calendar/ (GitHub Pages serves docs/) -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jcal: a family calendar for the kitchen wall</title>
+  <meta name="description" content="A touchscreen family calendar for a Raspberry Pi, with photos, drawing and an arcade. Free and open source.">
+  <meta property="og:title" content="jcal: a family calendar for the kitchen wall">
+  <meta property="og:description" content="A touchscreen calendar for a Raspberry Pi, with photos, drawing and an arcade. Free and open source.">
+  <meta property="og:image" content="https://mattjohnson.github.io/jcal-calendar/site/poster.jpg">
+  <meta property="og:url" content="https://mattjohnson.github.io/jcal-calendar/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='48' rx='12' fill='%233d5a80'/%3E%3Crect x='6' y='10' width='52' height='14' rx='7' fill='%23ffd166'/%3E%3Ccircle cx='22' cy='40' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 18px/1.55 Outfit, system-ui, sans-serif; color: #fff; background: #1d2b45 radial-gradient(1100px 800px at 50% 0, #3d5a80, #1d2b45) no-repeat; }
+    main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    h1, h2, h3 { font-family: 'Lilita One', Outfit, sans-serif; font-weight: 400; line-height: 1.15; margin: 0; }
+    header { text-align: center; padding: 48px 0 32px; }
+    h1 { font-size: clamp(72px, 14vw, 120px); line-height: 1; color: #ffd166; }
+    header p { font-size: clamp(20px, 3.4vw, 28px); font-weight: 500; margin: 12px auto 24px; max-width: 24em; text-wrap: balance; }
+    h2 { font-size: 34px; margin: 72px 0 20px; }
+    h3 { font-size: 23px; margin: 14px 0 4px; }
+    a { color: #ffd166; }
+    a:focus-visible, video:focus-visible, pre:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .go { display: inline-block; padding: 12px 24px; border-radius: 999px; background: #ffd166; color: #1d2b45; font-weight: 600; text-decoration: none; }
+    .go:hover { background: #ffe09a; }
+    video, img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 12px 36px #0a102266; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 36px 28px; }
+    .grid p, .text { margin: 0; color: #d5deec; }
+    pre { margin: 0 0 14px; padding: 16px 20px; border-radius: 14px; background: #101a2e; font: 16px/1.6 ui-monospace, Menlo, monospace; overflow-x: auto; }
+    footer { margin-top: 72px; padding-bottom: 40px; color: #b9c6da; font-size: 16px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>jcal</h1>
+    <p>A family calendar for the kitchen wall, made with a Raspberry Pi and a touchscreen</p>
+    <a class="go" href="https://github.com/mattjohnson/jcal-calendar">Get it on GitHub</a>
+  </header>
+
+  <video controls playsinline preload="none" poster="site/poster.jpg" width="1280" height="720" src="demo.mp4" aria-label="An 80-second tour of jcal, with captions and music"></video>
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div><img src="site/calendar.jpg" width="1032" height="580" loading="lazy" alt="The week view, with weather, a photo, a to-do list and kitchen timers beside it"><h3>Everybody’s week, on one screen</h3><p>It shows your Google Calendars. Tap to add, change or delete an event, and Google Calendar updates too.</p></div>
+    <div><img src="site/photos.jpg" width="1032" height="580" loading="lazy" alt="A full-screen photo with the time and the next events over it"><h3>Your photos, full screen</h3><p>Share a Google Drive folder with the family. New pictures show up on the wall by themselves.</p></div>
+    <div><img src="site/draw.jpg" width="1032" height="580" loading="lazy" alt="The Draw app, with a painted red house, green hills and a sun"><h3>Draw something</h3><p>Markers, crayons, finger paint, watercolor and spray paint, with no mess to clean up.</p></div>
+    <div><img src="site/background.jpg" width="1032" height="580" loading="lazy" alt="The calendar with the painted house as its background"><h3>Hang it on the calendar</h3><p>Any drawing can be the background. Or let it change with the seasons and holidays.</p></div>
+    <div><img src="site/arcade.jpg" width="1032" height="580" loading="lazy" alt="The Arcade’s list of games"><h3>An arcade with 39 games</h3><p>For one to four players, with high scores. A PIN can lock it when it’s time for homework.</p></div>
+    <div><img src="site/pickleball.jpg" width="1032" height="580" loading="lazy" alt="Two cartoon players in the Pickleball game"><h3>Starring you</h3><p>Everyone makes their own face, then takes it onto the pickleball court.</p></div>
+  </div>
+
+  <h2>Try it on your computer</h2>
+  <pre tabindex="0">git clone https://github.com/mattjohnson/jcal-calendar.git
+cd jcal-calendar
+npm start</pre>
+  <p class="text">Then open <b>http://localhost:8080</b>. You need <a href="https://nodejs.org/">Node.js</a> 22.9 or newer, and there’s nothing else to install. It starts with sample events, so you can look around before connecting Google.</p>
+
+  <h2>Put it on the wall</h2>
+  <p class="text">You need a Raspberry Pi 4 or 5 and a touchscreen. The README covers <a href="https://github.com/mattjohnson/jcal-calendar#raspberry-pi-install">the parts and the Pi setup</a> and <a href="https://github.com/mattjohnson/jcal-calendar#google-setup-one-time-15-minutes">connecting Google</a>.</p>
+</main>
+<footer>A hobby project, free and open source under the MIT license. The calendar in the pictures is made up. <a href="https://github.com/mattjohnson/jcal-calendar/blob/main/THIRD-PARTY-NOTICES.md">Photo credits</a></footer>
+</body>
+</html>

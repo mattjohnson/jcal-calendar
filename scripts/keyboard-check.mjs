@@ -14,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const at = (y) => `style="position:absolute;left:100px;top:${y}px;width:400px;height:40px"`;
 const PAGE = `<body style="margin:0;height:700px"><form onsubmit="event.preventDefault();window.sent=(window.sent||0)+1">
   <input id=text ${at(50)} oninput="window.inputs=(window.inputs||0)+1"><input id=pw type=password ${at(120)}><input id=short maxlength=2 ${at(190)}></form>
-  <div id=rich contenteditable ${at(260)}></div><iframe src="http://127.0.0.2:${WEB}/frame" ${at(330)}></iframe><input id=low style="position:fixed;left:100px;bottom:20px;width:400px;height:40px">
+  <div id=rich contenteditable ${at(260)}></div><iframe src="http://127.0.0.2:${WEB}/frame" ${at(330)}></iframe><input id=pin maxlength=1 value="" onkeydown="if(/^[0-9]$/.test(event.key)){event.preventDefault();window.pinned=(window.pinned||'')+event.key+event.keyCode+event.code}else if(event.key==='Backspace')window.pinned=''" ${at(400)}><input id=low style="position:fixed;left:100px;bottom:20px;width:400px;height:40px">
   <button id=other ${at(500)}>other</button>`;
 const web = http.createServer((q, r) => { r.setHeader('Content-Type', 'text/html'); r.end(q.url === '/frame'
   ? '<body style="margin:0"><input id=f style="width:300px;height:30px" oninput="parent.postMessage(this.value,\'*\')">' : `${PAGE}<script>onmessage=e=>window.framed=e.data</script>`); }).listen(WEB, '0.0.0.0');
@@ -53,12 +53,16 @@ try {
   await check('types with shift, symbols, backspace, and the site hears it', async () => {
     await box('text'); assert.equal(await up(), true);
     await press('shift', 'H', 'i', 'x', 'back', 'layout', '!', 'layout', '@', '.com');
-    assert.equal(await js('text.value'), 'Hi!@.com'); assert.equal(await js('inputs'), 7);
+    assert.equal(await js('text.value'), 'Hi!@.com'); assert.equal(await js('inputs'), 10);
     await shot('keys');
   });
   await check('Enter submits the form once', async () => { await press('enter'); assert.equal(await js('sent'), 1); });
   await check('password box', async () => { await box('pw'); await press('a', '1'); assert.equal(await js('pw.value'), 'a1'); });
   await check('maxlength holds', async () => { await box('short'); await press('a', 'b', 'c'); assert.equal(await js('short.value'), 'ab'); });
+  await check('a PIN box that only listens for keydown, like Disney+', async () => {
+    await box('pin'); await press('2', '4'); assert.equal(await js('pinned'), '250Digit2452Digit4'); assert.equal(await js('pin.value'), '');
+    await press('back'); assert.equal(await js('pinned'), '');
+  });
   await check('rich text box', async () => { await box('rich'); await press('o', 'k'); assert.equal(await js('rich.textContent'), 'ok'); });
   await check('a box in another site’s frame', async () => { await tap([200, 345], 600); assert.equal(await up(), true); await press('y', 'o'); assert.equal(await js('framed'), 'yo'); });
   await check('a page can’t press the keys itself', async () => {

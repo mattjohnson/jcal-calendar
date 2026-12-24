@@ -126,6 +126,16 @@ const attach = () => {
 attach();
 // Settings → Display → Start over. Only the calendar's own page may ask.
 if (location.origin === new URL(APPS[0].url).origin) window.addEventListener('jcal-erase', () => chrome.runtime.sendMessage({ erase: true }));
+// The Arcade's lock (public/js/arcade/lock.js) covers video too, not music. Its PIN pad brings people back here.
+// Asked again every 15 seconds, for when the time runs out in the middle of a video.
+if (/(^|\.)(youtube|youtubekids|netflix|disneyplus|tv\.apple)\.com$/.test(here)) {
+  const checkLock = async () => {
+    const s = await chrome.runtime.sendMessage({ lock: true });
+    if (s?.locked) location.replace(`${APPS[0].url}arcade.html?next=${encodeURIComponent(location.href)}`);
+  };
+  checkLock();
+  setInterval(checkLock, 15_000);
+}
 // Entering full screen puts the player above us in the top layer.
 document.addEventListener('fullscreenchange', attach);
 // Runs as the page starts loading, so the arrow is there before a slow site finishes. Disney+ rebuilds the

@@ -34,7 +34,7 @@ const amount = (game, mode, n) => (countsWins(game, mode) ? `${n} ${n === 1 ? 'w
 
 /* ---------- top bar and lobby ---------- */
 const muteButton = () => `<button class="chip" data-do="mute" aria-label="${isMuted() ? 'Turn sound on' : 'Turn sound off'}">${isMuted() ? '🔇' : '🔊'}</button>`;
-const LOCK_BUTTON = '<button class="chip" data-do="lock" aria-label="Lock the Arcade">🔒</button>';
+const LOCK_BUTTON = '<button class="chip" data-do="lock" aria-label="Lock the games and videos">🔒</button>';
 
 // A game's champion: the most wins over all its levels, or else the best score.
 function champion(game) {

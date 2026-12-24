@@ -36,14 +36,14 @@ export function createPin(store) {
     unlockedUntil = Date.now() + UNLOCKED_MS;
   }
 
-  // The Arcade's lock, in data/arcade-lock.json: openUntil is null (no limit), or the time it locks (0: locked by hand).
+  // The lock on the Arcade and the video sites, in data/arcade-lock.json: openUntil is null (no limit), or the time it locks (0: locked by hand).
   const arcade = {
     async status() {
       const { openUntil } = await store.read('arcade-lock', { openUntil: null });
       return { locked: !!(await saved()) && openUntil !== null && Date.now() >= openUntil, waitMs: Math.max(0, arcadeTries.waitUntil - Date.now()) };
     },
     async lock() {
-      if (!(await saved())) throw new HttpError(400, 'To lock the Arcade, first set a PIN in the calendar’s Settings → Calendars');
+      if (!(await saved())) throw new HttpError(400, 'To lock the games and videos, first set a PIN in the calendar’s Settings → Calendars');
       await store.write('arcade-lock', { openUntil: 0 });
     },
     // Without minutes it only checks the PIN. It never opens Settings: the kids are about to have the screen.

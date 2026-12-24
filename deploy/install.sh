@@ -52,6 +52,13 @@ grep -qs "deploy/kiosk.sh" "$HOME/.config/labwc/autostart" || echo "$APP_DIR/dep
 if [ -f "$HOME/.config/wayfire.ini" ] && ! grep -q "deploy/kiosk.sh" "$HOME/.config/wayfire.ini"; then
   printf '\n[autostart]\njcal = %s/deploy/kiosk.sh\n' "$APP_DIR" >> "$HOME/.config/wayfire.ini"
 fi
+# Log in to a session with only the kiosk (deploy/labwc) instead of the whole desktop. The lines above still serve the desktop.
+if grep -qs '^autologin-session=.*labwc' /etc/lightdm/lightdm.conf; then
+  printf '[Desktop Entry]\nType=Application\nName=jcal\nExec=labwc -C %s/deploy/labwc\n' "$APP_DIR" | sudo tee /usr/share/wayland-sessions/jcal.desktop >/dev/null
+  sudo sed -i 's/^autologin-session=.*/autologin-session=jcal/' /etc/lightdm/lightdm.conf
+fi
+# Cards made before 2026-12-24 forced a picture on the first HDMI port, so a monitor on the second was only a side screen
+sudo sed -i 's/ video=HDMI-A-1:1920x1080@60D//' /boot/firmware/cmdline.txt 2>/dev/null || true
 # The app drawer: Raspberry Pi's Chromium loads every extension linked here.
 sudo mkdir -p /usr/share/chromium/extensions
 sudo ln -sfn "$APP_DIR/deploy/drawer" /usr/share/chromium/extensions/jcal-drawer
