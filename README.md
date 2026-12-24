@@ -8,6 +8,10 @@ A native version with no server and no browser, written in Flutter, is in [`app/
 It's experimental and has fewer features ([what's missing](docs/flutter-port.html)). Install one or
 the other on a Pi, not both. The web version is everything outside `app/`.
 
+[![A tour of jcal: the calendar, photos, Draw and the Arcade](docs/demo.webp)](docs/demo.mp4)
+
+**[▶ Watch the demo](docs/demo.mp4)** (80 seconds, with music)
+
 ![Week view](docs/screenshots/week.jpg)
 
 | Month | Event details | Add an event |
@@ -46,7 +50,7 @@ the other on a Pi, not both. The web version is everything outside `app/`.
   it away from the timer). A team that hasn't played in 7 days is left off. Tap for every team's next game. The teams are listed in `server/scores.js`.
 - **Draw:** its own app in the app drawer. Markers, pencil, crayon, sketch, finger paint, watercolor and spray paint, with undo. Save
   pictures to the gallery, then add one to the family photos (the photo widget and the photo frame) or make it the calendar's background.
-- **Arcade:** 39 touch games for one to four players, with high scores. Players make their own face (skin, hair, eyes, clothes) or pick an emoji.
+- **Arcade:** 39 touch games for one to four players, with high scores. Players make their own face (skin, hair, eyes, clothes) or pick an emoji. With a PIN set, 🔒 locks it, and unlocking can come with a time limit.
 - **Backgrounds:** seasonal and holiday photos (Christmas, Easter, Thanksgiving, Halloween, and the
   four seasons), drawn from Wikimedia Commons *featured pictures*
   with automatic credit. You can also use family photos, plain colors (the season's, or two you pick on a color wheel), or your own image URL.
@@ -281,7 +285,8 @@ and saved in `data/settings.json`.
 - Saved settings keep only values of the expected type, so nothing can sneak HTML into them.
 - The server runs with `NoNewPrivileges` (it can't use `sudo`), can write only to `data/`, and creates owner-only files.
 - **PIN** (Settings → Calendars): once one is set, connecting or disconnecting a Google account,
-  joining a Wi-Fi network, adding or removing a Bluetooth device, or Start over asks for it. It keeps kids out, nothing more. It's stored hashed in
+  joining a Wi-Fi network, adding or removing a Bluetooth device, or Start over asks for it. The Arcade's 🔒 button uses the same PIN: it locks the Arcade until the PIN is entered, and whoever
+  enters it picks 15, 30, 45 or 60 minutes, or no limit. It keeps kids out, nothing more. It's stored hashed in
   `data/pin.json`; if it's forgotten, delete that file over SSH. Whoever sets a PIN should be able to
   fix the Wi-Fi: with it forgotten and the Pi offline, SSH needs an Ethernet cable.
 - **Start over** (Settings → Display) makes the screen like new: it erases all of `data/` (accounts,
@@ -325,7 +330,7 @@ public/            the kiosk UI (ES modules, no build)
   js/timer.js      kitchen timers: the widget, and the alarm on the calendar and in the Arcade
   js/keyboard.js   on-screen keyboard
   arcade.html      the Arcade (its own page, opened from the app drawer): 39 games, five of them for learning
-  js/arcade/       arcade.js (lobby, results, leaderboards), fx.js (sound, particles, canvas), games.js (the list), one file
+  js/arcade/       arcade.js (lobby, results, leaderboards), lock.js (the PIN lock), fx.js (sound, particles, canvas), games.js (the list), one file
                    per game; looks.js holds the faces players can make (people.js draws them), and cast.js can list a family of your own; the *-rules.js files hold the rules and computer players, with no page code, for the tests
   draw.html        Draw (also its own page): js/draw.js is the gallery, js/easel.js the paper and brushes, which the Arcade's Doodle Duel shares
 deploy/            systemd service, Chromium kiosk launcher, installer; sd-card/ makes a ready-to-boot SD card;

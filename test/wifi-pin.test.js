@@ -111,6 +111,47 @@ test('PIN: open until one is set, then needed after a restart; stored hashed; wr
   await createPin(createStore(dir)).require();
 });
 
+test('the Arcade lock: needs a PIN, opens for the time picked, and ten wrong guesses mean ten minutes', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-25T10:00:00Z') });
+  const later = (minutes) => t.mock.timers.tick(minutes * 60_000);
+  const store = createStore(await mkdtemp(path.join(tmpdir(), 'jcal-arcade-lock-')));
+  const pin = createPin(store), { arcade } = pin, locked = async () => (await arcade.status()).locked;
+  await assert.rejects(arcade.lock(), /first set a PIN/);
+  await pin.set('1234');
+  assert.equal(await locked(), false); // not on by default
+  await arcade.lock();
+  assert.equal(await locked(), true);
+  assert.equal((await createPin(store).arcade.status()).locked, true); // after a restart too
+  later(6); // the PIN just set has stopped counting for Settings
+
+  await arcade.unlock('1234');
+  assert.equal(await locked(), true); // only checked
+  await assert.rejects(arcade.unlock('1234', 9999), /Pick 15/);
+  await arcade.unlock('1234', 15);
+  await assert.rejects(pin.require(), /Enter the PIN/); // Settings stay shut
+  later(14);
+  assert.equal(await locked(), false);
+  later(1);
+  assert.equal(await locked(), true);
+  await arcade.unlock('1234', 0);
+  later(60 * 24 * 30);
+  assert.equal(await locked(), false);
+
+  await arcade.lock();
+  for (let i = 0; i < 10; i++) await assert.rejects(arcade.unlock('0000', 0), /Wrong PIN/);
+  assert.equal((await arcade.status()).waitMs, 10 * 60_000);
+  await assert.rejects(arcade.unlock('1234', 0), /Wait ten minutes/);
+  await pin.unlock('1234'); // Settings aren't held up
+  later(10);
+  await arcade.unlock('1234', 0);
+
+  await arcade.lock();
+  await pin.unlock('1234');
+  await pin.set('');
+  await pin.set('5678');
+  assert.equal(await locked(), false); // removing the PIN forgot the lock
+});
+
 test('with a PIN set, account, Wi-Fi and Bluetooth changes are refused until it is entered', async () => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'jcal-pin-http-'));
   const setup = createPin(createStore(dataDir));
@@ -127,6 +168,11 @@ test('with a PIN set, account, Wi-Fi and Bluetooth changes are refused until it 
     assert.equal((await call('/api/wifi', 'POST', { ssid: 'Cafe', password: 'x' })).status, 403);
     assert.equal((await call('/api/bluetooth', 'POST', { mac: 'x' })).status, 403);
     assert.equal((await call('/api/bluetooth?mac=x', 'DELETE')).status, 403);
+    assert.deepEqual(await (await call('/api/arcade/lock', 'PUT', {})).json(), { locked: true, waitMs: 0 });
+    assert.equal((await call('/api/arcade/unlock', 'POST', { pin: '1111', minutes: 0 })).status, 403);
+    assert.equal((await call('/api/arcade/unlock', 'POST', { pin: '2468', minutes: 30 })).status, 200);
+    assert.equal((await (await call('/api/arcade/lock')).json()).locked, false);
+    assert.equal((await call('/auth/google')).status, 403); // the Arcade's PIN entry opens nothing else
     assert.equal((await call('/api/pin/unlock', 'POST', { pin: '1111' })).status, 403);
     assert.equal((await call('/api/pin/unlock', 'POST', { pin: '2468' })).status, 200);
     assert.equal((await call('/api/accounts?email=a%40b.c', 'DELETE')).status, 200);

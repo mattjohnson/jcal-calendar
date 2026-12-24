@@ -3,6 +3,7 @@ import { $, api, esc, toast, setHTML, ICONS } from '../util.js';
 import { setupKeyboard } from '../keyboard.js';
 import { startTimers } from '../timer.js';
 import { sfx, isMuted, setMuted, celebrate, stopFx, raiseFx, pick } from './fx.js';
+import { setupLock, lockArcade, syncLock, raiseLock } from './lock.js';
 import { GAMES } from './games.js';
 import { FAMILY, avatar, inFamily, remember } from './family.js';
 import { bust } from './people.js';
@@ -33,6 +34,7 @@ const amount = (game, mode, n) => (countsWins(game, mode) ? `${n} ${n === 1 ? 'w
 
 /* ---------- top bar and lobby ---------- */
 const muteButton = () => `<button class="chip" data-do="mute" aria-label="${isMuted() ? 'Turn sound on' : 'Turn sound off'}">${isMuted() ? '🔇' : '🔊'}</button>`;
+const LOCK_BUTTON = '<button class="chip" data-do="lock" aria-label="Lock the Arcade">🔒</button>';
 
 // A game's champion: the most wins over all its levels, or else the best score.
 function champion(game) {
@@ -46,7 +48,7 @@ const crown = (game) => { const top = champion(game); return top ? `<span class=
 
 function lobby() {
   leave();
-  bar.innerHTML = `<h1>Arcade</h1><span class="grow"></span><button class="chip gold" data-do="hall">🏆 High scores</button><button class="chip" data-do="calendar">📅 Calendar</button>${muteButton()}`;
+  bar.innerHTML = `<h1>Arcade</h1><span class="grow"></span><button class="chip gold" data-do="hall">🏆 High scores</button><button class="chip" data-do="calendar">📅 Calendar</button>${muteButton()}${LOCK_BUTTON}`;
   play.className = 'lobby';
   play.innerHTML = GAMES.map((game, i) => `
     <button class="tile" data-i="${i}" style="--c:${game.color}">
@@ -174,7 +176,7 @@ let hallGame = SCORED[0], hallMode = null, clearing = null;
 function hall() {
   leave();
   clearing = null;
-  bar.innerHTML = `<button class="chip" data-do="lobby">${ICONS.left} Games</button><h1>High scores</h1><span class="grow"></span>${muteButton()}`;
+  bar.innerHTML = `<button class="chip" data-do="lobby">${ICONS.left} Games</button><h1>High scores</h1><span class="grow"></span>${muteButton()}${LOCK_BUTTON}`;
   play.className = 'hall';
   drawHall();
 }
@@ -219,7 +221,7 @@ function start(game, mode, players = []) {
   leave();
   const label = game.modes.find(([id]) => id === mode)[1], hi = !countsWins(game, mode) && boardOf(game, mode)[0]; // the score to beat
   bar.innerHTML = `<button class="chip" data-do="lobby">${ICONS.left} Games</button><h1>${game.name}<small>${label}</small></h1>${hi ? `<span class="hi">HI <b>${hi.score.toLocaleString()}</b> ${faceOf(hi)}</span>` : ''}<div id="hud"></div>
-    ${game.action ? '<button class="chip" data-do="pause" aria-label="Pause">⏸️</button>' : ''}<button class="chip" data-do="again" aria-label="Start again">🔄</button>${muteButton()}`;
+    ${game.action ? '<button class="chip" data-do="pause" aria-label="Pause">⏸️</button>' : ''}<button class="chip" data-do="again" aria-label="Start again">🔄</button>${muteButton()}${LOCK_BUTTON}`;
   play.className = `game g-${game.id}`;
   play.style.setProperty('--c', game.color);
   const mine = ctx = {
@@ -260,6 +262,7 @@ bar.addEventListener('click', (e) => {
   if (!b) return;
   if (b.dataset.do === 'calendar') location.href = '/';
   if (b.dataset.do === 'mute') { setMuted(!isMuted()); b.outerHTML = muteButton(); }
+  if (b.dataset.do === 'lock') lockArcade();
   if (b.dataset.do === 'lobby') lobby();
   if (b.dataset.do === 'hall') hall();
   if (b.dataset.do === 'pause') pause(!ctx.paused);
@@ -304,6 +307,7 @@ function showResult(game, mode, { title, emoji, hero, text = '', score, win, los
   show(false);
   if (who && value > 0) { $('[data-do=save]', sheet)?.remove(); save().then(() => { if (sheet.onclick === onclick && !$('.ranked', sheet) && boardOf(game, mode) === before) show(false); }); }
   sheet.showModal();
+  raiseLock(); // it may have locked as the game ended
   raiseFx();
   if (lost) sfx.lose(); else celebrate([emoji, '⭐', '🎉']);
 }
@@ -314,9 +318,12 @@ for (const game of GAMES) { // remembered here so "Play again" knows what to sta
 }
 
 document.addEventListener('visibilitychange', () => { if (document.hidden && current?.game.action) pause(true); });
-startTimers(() => current?.game.action && pause(true)); // the kitchen timer rings here too
+const pauseAction = () => current?.game.action && pause(true);
+startTimers(pauseAction); // the kitchen timer rings here too
+setupLock(pauseAction);
 const settings = await api('/api/settings').catch(() => null);
 setupKeyboard(() => settings?.display.keyboard ?? true);
-const getBoards = () => api('/api/arcade');
-boards = await getBoards().catch(() => new Promise((r) => setTimeout(r, 1000)).then(getBoards)).catch((e) => { report(e.message); return {}; }); // the first try can fail while the browser is starting
+const load = (f) => f().catch(() => new Promise((r) => setTimeout(r, 1000)).then(f)).catch((e) => report(e.message)); // the first try can fail while the browser is starting
+await load(async () => { boards = await api('/api/arcade'); });
+await load(syncLock); // before the games show
 lobby();
