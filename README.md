@@ -8,9 +8,9 @@ A native version with no server and no browser, written in Flutter, is in [`app/
 It's experimental and has fewer features ([what's missing](docs/flutter-port.html)). Install one or
 the other on a Pi, not both. The web version is everything outside `app/`.
 
-[![A tour of jcal: the calendar, photos, Draw and the Arcade](docs/demo.webp)](docs/demo.mp4)
+[![A tour of jcal: the calendar, photos, Draw and the Arcade](docs/demo.webp)](https://mattjohnson.github.io/jcal-calendar/demo.mp4)
 
-**[▶ Watch the demo](docs/demo.mp4)** (80 seconds, with music)
+**[▶ Watch the demo](https://mattjohnson.github.io/jcal-calendar/demo.mp4)** (80 seconds, with music)
 
 ![Week view](docs/screenshots/week.jpg)
 
